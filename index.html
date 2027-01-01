@@ -45,6 +45,29 @@
     .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
     .kpi-value { font-size: 21px; font-weight: 800; margin: 4px 0; }
     .kpi-meta { font-size: 12px; color: var(--muted); }
+    .monthly-strip { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 14px; margin-bottom: 14px; }
+    .monthly-strip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .monthly-strip-title { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+    .monthly-strip-right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .monthly-strip-legend { display: flex; gap: 12px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .monthly-q-badge { display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .lg-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+    .lg-in { background: #64748b; } .lg-out { background: #2563eb; }
+    .monthly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .month-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 12px; }
+    .month-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .month-card-title { font-weight: 800; font-size: 13.5px; color: #0f172a; }
+    .month-card-diff { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .month-card-share { font-size: 11.5px; font-weight: 700; color: #1d4ed8; background: #dbeafe; padding: 1px 7px; border-radius: 99px; }
+    .month-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; margin-bottom: 3px; gap: 8px; }
+    .month-row-lbl { color: var(--muted); }
+    .month-row-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .month-bar-track { height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .month-bar-fill { height: 100%; border-radius: 99px; }
+    .month-bar-in { background: #64748b; } .month-bar-out { background: #2563eb; }
+    .q-row-click { cursor: pointer; }
+    .q-row-click:hover td { background: #f1f5f9; }
+    .q-row-active td { background: #eff6ff !important; }
     .text-blue { color: #1d4ed8; } .text-green { color: #059669; } .text-purple { color: #7c3aed; } .text-orange { color: #ea580c; } .text-danger { color: #dc2626; font-weight: 700; }
 
     .subtabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
@@ -146,6 +169,8 @@
   <main class="container">
     <div id="alerts" class="alerts-box"></div>
     <div id="kpi-grid" class="kpi-grid"></div>
+    <div id="monthly-compare-section" class="monthly-strip hidden"></div>
+    <div id="quarterly-summary-section" class="monthly-strip hidden"></div>
 
     <div class="subtabs">
       <button class="subtab active" data-tab="detail">📊 Tồn kho chi tiết</button>
@@ -237,12 +262,13 @@
   </main>
 
   <script>
-    const SNAPSHOT = {"generated_at": "01/01/2027 12:08", "company_name": "HỘ KINH DOANH NGUYỄN VĂN QUANG", "periods": ["2026-Q4"], "default_period": "2026-Q4", "options": {"show_company_name": true, "show_kpi": true, "show_alerts": true, "show_groups_tab": true, "show_suppliers_tab": false, "show_invoices_tab": false, "show_io_qty": false, "show_in_value": false, "show_cost_value": false, "show_revenue": false, "show_profit": false, "show_excl_vat": false, "periods": []}, "reports": {"2026-Q4": {"products": [{"code": "1", "name": "Sơn mạ kẽm 3L", "unit": "Lon", "closing_qty": 71.0, "group_name": "Sơn kẽm", "stock_status": "ok"}, {"code": "2", "name": "Sơn mạ kẽm 800ml", "unit": "Lon", "closing_qty": 97.0, "group_name": "Sơn kẽm", "stock_status": "ok"}, {"code": "3", "name": "Sơn dầu 3L", "unit": "Lon", "closing_qty": 96.0, "group_name": "Sơn dầu", "stock_status": "overstock"}, {"code": "4", "name": "Sơn dầu 800ml", "unit": "Lon", "closing_qty": 118.0, "group_name": "Sơn dầu", "stock_status": "overstock"}, {"code": "5", "name": "Bóng 1K 1L", "unit": "Lon", "closing_qty": 49.0, "group_name": "Dầu bóng", "stock_status": "ok"}, {"code": "6", "name": "Bóng 2K 900ml", "unit": "Bộ", "closing_qty": 84.0, "group_name": "Dầu bóng", "stock_status": "overstock"}, {"code": "7", "name": "Bóng 2K 250ml", "unit": "Bộ", "closing_qty": 84.0, "group_name": "Dầu bóng", "stock_status": "overstock"}, {"code": "8", "name": "Sơn thơm 900g", "unit": "Lon", "closing_qty": 85.0, "group_name": "Sơn thơm", "stock_status": "ok"}, {"code": "10", "name": "Dung môi Nhật", "unit": "Lit", "closing_qty": 526.0, "group_name": "Dung môi", "stock_status": "overstock"}, {"code": "11", "name": "Sơn Pu", "unit": "Kg", "closing_qty": 235.0, "group_name": "Sơn Pu", "stock_status": "overstock"}, {"code": "12", "name": "Sơn xe", "unit": "Lon", "closing_qty": 125.0, "group_name": "Sơn xe", "stock_status": "overstock"}, {"code": "13", "name": "Sơn lót 3L", "unit": "Lon", "closing_qty": 57.0, "group_name": "Sơn lót", "stock_status": "ok"}, {"code": "14", "name": "Sơn 2K", "unit": "Bộ", "closing_qty": 87.0, "group_name": "Sơn 2K", "stock_status": "overstock"}, {"code": "15", "name": "Giấy nhám", "unit": "Tờ", "closing_qty": 1276.0, "group_name": "Giấy nhám", "stock_status": "overstock"}, {"code": "16", "name": "Xám keo 3L", "unit": "Lon", "closing_qty": 25.0, "group_name": "Xám keo", "stock_status": "low"}, {"code": "17", "name": "Dầu bóng 1L", "unit": "Lon", "closing_qty": 182.0, "group_name": "Dầu bóng", "stock_status": "overstock"}, {"code": "18", "name": "Đông cứng 500ml", "unit": "Lon", "closing_qty": 181.0, "group_name": "Đông cứng", "stock_status": "overstock"}, {"code": "19", "name": "Tinh màu", "unit": "Kg", "closing_qty": 10.5, "group_name": "Tinh màu", "stock_status": "ok"}, {"code": "20", "name": "Sơn 2K Epoxy", "unit": "Bộ", "closing_qty": 83.0, "group_name": "Sơn 2K", "stock_status": "overstock"}, {"code": "22", "name": "Bột trét 1kg", "unit": "Lon", "closing_qty": 83.0, "group_name": "Bột trét", "stock_status": "overstock"}, {"code": "23", "name": "Bột trét 4kg", "unit": "Lon", "closing_qty": 90.0, "group_name": "Bột trét", "stock_status": "overstock"}, {"code": "24", "name": "Băng keo giấy", "unit": "Cuộn", "closing_qty": 76.0, "group_name": "Băng keo giấy", "stock_status": "ok"}, {"code": "25", "name": "Tẩy sơn", "unit": "Kg", "closing_qty": 38.0, "group_name": "Tẩy sơn", "stock_status": "ok"}, {"code": "26", "name": "Sơn thơm CN", "unit": "Lon", "closing_qty": 166.0, "group_name": "Sơn thơm", "stock_status": "overstock"}, {"code": "27", "name": "Bóng 2K 450", "unit": "Bộ", "closing_qty": 43.0, "group_name": "Dầu bóng", "stock_status": "ok"}, {"code": "28", "name": "Sơn Super Auto 1L", "unit": "Lon", "closing_qty": 49.0, "group_name": "Sơn xe", "stock_status": "ok"}, {"code": "29", "name": "Dung môi CN", "unit": "Lit", "closing_qty": 72.0, "group_name": "Dung môi", "stock_status": "ok"}, {"code": "30", "name": "Súng phun sơn", "unit": "Cái", "closing_qty": 9.0, "group_name": "Dụng cụ & Vật tư khác", "stock_status": "ok"}, {"code": "31", "name": "Vải nhám", "unit": "m", "closing_qty": 49.0, "group_name": "Dụng cụ & Vật tư khác", "stock_status": "ok"}], "groups": [{"sort_order": 1, "group_name": "Sơn Pu", "product_codes": ["11-Sơn Pu"], "closing_qty": 235.0}, {"sort_order": 2, "group_name": "Sơn xe", "product_codes": ["12-Sơn xe", "28-Sơn Super Auto 1L"], "closing_qty": 174.0}, {"sort_order": 3, "group_name": "Sơn dầu", "product_codes": ["3-Sơn dầu 3L", "4-Sơn dầu 800ml"], "closing_qty": 214.0}, {"sort_order": 4, "group_name": "Sơn thơm", "product_codes": ["8-Sơn thơm 900g", "26-Sơn thơm CN"], "closing_qty": 251.0}, {"sort_order": 5, "group_name": "Sơn kẽm", "product_codes": ["1-Sơn mạ kẽm 3L", "2-Sơn mạ kẽm 800ml"], "closing_qty": 168.0}, {"sort_order": 6, "group_name": "Sơn lót", "product_codes": ["13-Sơn lót 3L"], "closing_qty": 57.0}, {"sort_order": 7, "group_name": "Dung môi", "product_codes": ["10-Dung môi Nhật", "29-Dung môi CN"], "closing_qty": 598.0}, {"sort_order": 8, "group_name": "Bột trét", "product_codes": ["22-Bột trét 1kg", "23-Bột trét 4kg"], "closing_qty": 173.0}, {"sort_order": 9, "group_name": "Dầu bóng", "product_codes": ["5-Bóng 1K 1L", "6-Bóng 2K 900ml", "7-Bóng 2K 250ml", "17-Dầu bóng 1L", "27-Bóng 2K 450"], "closing_qty": 442.0}, {"sort_order": 10, "group_name": "Đông cứng", "product_codes": ["18-Đông cứng 500ml"], "closing_qty": 181.0}, {"sort_order": 11, "group_name": "Tẩy sơn", "product_codes": ["25-Tẩy sơn"], "closing_qty": 38.0}, {"sort_order": 12, "group_name": "Xám keo", "product_codes": ["16-Xám keo 3L"], "closing_qty": 25.0}, {"sort_order": 13, "group_name": "Sơn 2K", "product_codes": ["14-Sơn 2K", "20-Sơn 2K Epoxy"], "closing_qty": 170.0}, {"sort_order": 14, "group_name": "Tinh màu", "product_codes": ["19-Tinh màu"], "closing_qty": 10.5}, {"sort_order": 15, "group_name": "Giấy nhám", "product_codes": ["15-Giấy nhám"], "closing_qty": 1276.0}, {"sort_order": 16, "group_name": "Băng keo giấy", "product_codes": ["24-Băng keo giấy"], "closing_qty": 76.0}, {"sort_order": 18, "group_name": "Dụng cụ & Vật tư khác", "product_codes": ["30-Súng phun sơn", "31-Vải nhám"], "closing_qty": 58.0}], "totals": {"closing_qty": 4146.5}, "invoice_stats": {}, "suppliers": [], "months": [], "alerts": [{"level": "low_stock", "message": "Có 1 mặt hàng tồn kho thấp / hết hàng (≤ ngưỡng cảnh báo): [16] Xám keo 3L (25/30 Lon)."}, {"level": "overstock", "message": "Có 15 mặt hàng tồn kho quá nhiều (≥ ngưỡng tối đa): [3] Sơn dầu 3L (96/80 Lon), [4] Sơn dầu 800ml (118/100 Lon), [6] Bóng 2K 900ml (84/50 Bộ), [7] Bóng 2K 250ml (84/50 Bộ), [10] Dung môi Nhật (526/300 Lit), [11] Sơn Pu (235/150 Kg) (+9 mã khác)."}], "low_stock_count": 1, "overstock_count": 15}}, "invoices": {}};
+    const SNAPSHOT = {"generated_at": "01/01/2027 12:37", "company_name": "HỘ KINH DOANH NGUYỄN VĂN QUANG", "periods": ["2026-Q4"], "default_period": "2026-Q4", "options": {"show_company_name": true, "show_kpi": true, "show_alerts": true, "show_groups_tab": true, "show_suppliers_tab": false, "show_invoices_tab": false, "show_io_qty": false, "show_in_value": false, "show_cost_value": false, "show_revenue": false, "show_quarterly_revenue": true, "show_monthly_revenue": true, "show_profit": false, "show_excl_vat": false, "periods": []}, "quarterly_summary": [{"period": "2026-Q4", "out_revenue": 423201000}], "reports": {"2026-Q4": {"products": [{"code": "1", "name": "Sơn mạ kẽm 3L", "unit": "Lon", "closing_qty": 71.0, "group_name": "Sơn kẽm", "stock_status": "ok"}, {"code": "2", "name": "Sơn mạ kẽm 800ml", "unit": "Lon", "closing_qty": 97.0, "group_name": "Sơn kẽm", "stock_status": "ok"}, {"code": "3", "name": "Sơn dầu 3L", "unit": "Lon", "closing_qty": 96.0, "group_name": "Sơn dầu", "stock_status": "overstock"}, {"code": "4", "name": "Sơn dầu 800ml", "unit": "Lon", "closing_qty": 118.0, "group_name": "Sơn dầu", "stock_status": "overstock"}, {"code": "5", "name": "Bóng 1K 1L", "unit": "Lon", "closing_qty": 49.0, "group_name": "Dầu bóng", "stock_status": "ok"}, {"code": "6", "name": "Bóng 2K 900ml", "unit": "Bộ", "closing_qty": 84.0, "group_name": "Dầu bóng", "stock_status": "overstock"}, {"code": "7", "name": "Bóng 2K 250ml", "unit": "Bộ", "closing_qty": 84.0, "group_name": "Dầu bóng", "stock_status": "overstock"}, {"code": "8", "name": "Sơn thơm 900g", "unit": "Lon", "closing_qty": 85.0, "group_name": "Sơn thơm", "stock_status": "ok"}, {"code": "10", "name": "Dung môi Nhật", "unit": "Lit", "closing_qty": 526.0, "group_name": "Dung môi", "stock_status": "overstock"}, {"code": "11", "name": "Sơn Pu", "unit": "Kg", "closing_qty": 235.0, "group_name": "Sơn Pu", "stock_status": "overstock"}, {"code": "12", "name": "Sơn xe", "unit": "Lon", "closing_qty": 125.0, "group_name": "Sơn xe", "stock_status": "overstock"}, {"code": "13", "name": "Sơn lót 3L", "unit": "Lon", "closing_qty": 57.0, "group_name": "Sơn lót", "stock_status": "ok"}, {"code": "14", "name": "Sơn 2K", "unit": "Bộ", "closing_qty": 87.0, "group_name": "Sơn 2K", "stock_status": "overstock"}, {"code": "15", "name": "Giấy nhám", "unit": "Tờ", "closing_qty": 1276.0, "group_name": "Giấy nhám", "stock_status": "overstock"}, {"code": "16", "name": "Xám keo 3L", "unit": "Lon", "closing_qty": 25.0, "group_name": "Xám keo", "stock_status": "low"}, {"code": "17", "name": "Dầu bóng 1L", "unit": "Lon", "closing_qty": 182.0, "group_name": "Dầu bóng", "stock_status": "overstock"}, {"code": "18", "name": "Đông cứng 500ml", "unit": "Lon", "closing_qty": 181.0, "group_name": "Đông cứng", "stock_status": "overstock"}, {"code": "19", "name": "Tinh màu", "unit": "Kg", "closing_qty": 10.5, "group_name": "Tinh màu", "stock_status": "ok"}, {"code": "20", "name": "Sơn 2K Epoxy", "unit": "Bộ", "closing_qty": 83.0, "group_name": "Sơn 2K", "stock_status": "overstock"}, {"code": "22", "name": "Bột trét 1kg", "unit": "Lon", "closing_qty": 83.0, "group_name": "Bột trét", "stock_status": "overstock"}, {"code": "23", "name": "Bột trét 4kg", "unit": "Lon", "closing_qty": 90.0, "group_name": "Bột trét", "stock_status": "overstock"}, {"code": "24", "name": "Băng keo giấy", "unit": "Cuộn", "closing_qty": 76.0, "group_name": "Băng keo giấy", "stock_status": "ok"}, {"code": "25", "name": "Tẩy sơn", "unit": "Kg", "closing_qty": 38.0, "group_name": "Tẩy sơn", "stock_status": "ok"}, {"code": "26", "name": "Sơn thơm CN", "unit": "Lon", "closing_qty": 166.0, "group_name": "Sơn thơm", "stock_status": "overstock"}, {"code": "27", "name": "Bóng 2K 450", "unit": "Bộ", "closing_qty": 43.0, "group_name": "Dầu bóng", "stock_status": "ok"}, {"code": "28", "name": "Sơn Super Auto 1L", "unit": "Lon", "closing_qty": 49.0, "group_name": "Sơn xe", "stock_status": "ok"}, {"code": "29", "name": "Dung môi CN", "unit": "Lit", "closing_qty": 72.0, "group_name": "Dung môi", "stock_status": "ok"}, {"code": "30", "name": "Súng phun sơn", "unit": "Cái", "closing_qty": 9.0, "group_name": "Dụng cụ & Vật tư khác", "stock_status": "ok"}, {"code": "31", "name": "Vải nhám", "unit": "m", "closing_qty": 49.0, "group_name": "Dụng cụ & Vật tư khác", "stock_status": "ok"}], "groups": [{"sort_order": 1, "group_name": "Sơn Pu", "product_codes": ["11-Sơn Pu"], "closing_qty": 235.0}, {"sort_order": 2, "group_name": "Sơn xe", "product_codes": ["12-Sơn xe", "28-Sơn Super Auto 1L"], "closing_qty": 174.0}, {"sort_order": 3, "group_name": "Sơn dầu", "product_codes": ["3-Sơn dầu 3L", "4-Sơn dầu 800ml"], "closing_qty": 214.0}, {"sort_order": 4, "group_name": "Sơn thơm", "product_codes": ["8-Sơn thơm 900g", "26-Sơn thơm CN"], "closing_qty": 251.0}, {"sort_order": 5, "group_name": "Sơn kẽm", "product_codes": ["1-Sơn mạ kẽm 3L", "2-Sơn mạ kẽm 800ml"], "closing_qty": 168.0}, {"sort_order": 6, "group_name": "Sơn lót", "product_codes": ["13-Sơn lót 3L"], "closing_qty": 57.0}, {"sort_order": 7, "group_name": "Dung môi", "product_codes": ["10-Dung môi Nhật", "29-Dung môi CN"], "closing_qty": 598.0}, {"sort_order": 8, "group_name": "Bột trét", "product_codes": ["22-Bột trét 1kg", "23-Bột trét 4kg"], "closing_qty": 173.0}, {"sort_order": 9, "group_name": "Dầu bóng", "product_codes": ["5-Bóng 1K 1L", "6-Bóng 2K 900ml", "7-Bóng 2K 250ml", "17-Dầu bóng 1L", "27-Bóng 2K 450"], "closing_qty": 442.0}, {"sort_order": 10, "group_name": "Đông cứng", "product_codes": ["18-Đông cứng 500ml"], "closing_qty": 181.0}, {"sort_order": 11, "group_name": "Tẩy sơn", "product_codes": ["25-Tẩy sơn"], "closing_qty": 38.0}, {"sort_order": 12, "group_name": "Xám keo", "product_codes": ["16-Xám keo 3L"], "closing_qty": 25.0}, {"sort_order": 13, "group_name": "Sơn 2K", "product_codes": ["14-Sơn 2K", "20-Sơn 2K Epoxy"], "closing_qty": 170.0}, {"sort_order": 14, "group_name": "Tinh màu", "product_codes": ["19-Tinh màu"], "closing_qty": 10.5}, {"sort_order": 15, "group_name": "Giấy nhám", "product_codes": ["15-Giấy nhám"], "closing_qty": 1276.0}, {"sort_order": 16, "group_name": "Băng keo giấy", "product_codes": ["24-Băng keo giấy"], "closing_qty": 76.0}, {"sort_order": 18, "group_name": "Dụng cụ & Vật tư khác", "product_codes": ["30-Súng phun sơn", "31-Vải nhám"], "closing_qty": 58.0}], "totals": {"closing_qty": 4146.5, "out_revenue": 423201000.0}, "invoice_stats": {}, "suppliers": [], "months": [{"month": "2026-10", "out_revenue": 125193000.0}, {"month": "2026-11", "out_revenue": 145992000.0}, {"month": "2026-12", "out_revenue": 152016000.0}], "alerts": [{"level": "low_stock", "message": "Có 1 mặt hàng tồn kho thấp / hết hàng (≤ ngưỡng cảnh báo): [16] Xám keo 3L (25/30 Lon)."}, {"level": "overstock", "message": "Có 15 mặt hàng tồn kho quá nhiều (≥ ngưỡng tối đa): [3] Sơn dầu 3L (96/80 Lon), [4] Sơn dầu 800ml (118/100 Lon), [6] Bóng 2K 900ml (84/50 Bộ), [7] Bóng 2K 250ml (84/50 Bộ), [10] Dung môi Nhật (526/300 Lit), [11] Sơn Pu (235/150 Kg) (+9 mã khác)."}], "low_stock_count": 1, "overstock_count": 15}}, "invoices": {}};
     const O = Object.assign({
       show_company_name: true, show_kpi: true, show_alerts: true,
       show_groups_tab: true, show_suppliers_tab: true, show_invoices_tab: true,
       show_io_qty: true, show_in_value: true, show_cost_value: true,
-      show_revenue: true, show_profit: true, show_excl_vat: true
+      show_revenue: true, show_quarterly_revenue: true, show_monthly_revenue: true,
+      show_profit: true, show_excl_vat: true
     }, SNAPSHOT.options || {});
 
     const st = {
@@ -348,10 +374,10 @@
       if (O.show_io_qty) {
         cols.push({ k: "out_qty", type: "num", cls: "num", label: "SL xuất", cell: (m) => fmtN(m.out_qty), tot: (arr) => fmtN(arr.reduce((a, x) => a + (x.out_qty || 0), 0)) });
       }
-      if (O.show_revenue) {
+      if (O.show_revenue || O.show_monthly_revenue) {
         cols.push({ k: "out_revenue", type: "num", cls: "num", tdCls: "text-blue", label: "Doanh thu đầu ra", cell: (m) => `<b>${fmtM(m.out_revenue)}</b>`, tot: (arr) => fmtM(arr.reduce((a, x) => a + (x.out_revenue || 0), 0)) });
       }
-      if (O.show_in_value && O.show_revenue) {
+      if (O.show_in_value && (O.show_revenue || O.show_monthly_revenue)) {
         cols.push({
           k: "net_cashflow", type: "num", cls: "num",
           tdClsFn: (m) => (m.net_cashflow || 0) < 0 ? "text-danger" : "text-green",
@@ -404,6 +430,8 @@
       const box = document.getElementById("kpi-grid");
       if (!O.show_kpi) { box.classList.add("hidden"); return; }
       const t = rep.totals || {};
+      const showRevKpi = !!(O.show_quarterly_revenue || O.show_revenue);
+      const pLbl = st.period === "ALL" ? "Tất cả các kỳ" : st.period;
       const cards = [];
       if (O.show_in_value) {
         const is = rep.invoice_stats || {};
@@ -411,35 +439,34 @@
         if (O.show_excl_vat) meta.push(`Trước VAT: ${fmtM(is.total_subtotal)}`);
         cards.push({ label: "Tổng Nhập Đầu Vào (Sau VAT)", val: fmtM(is.total_payment), cls: "", meta: meta.join(" • ") });
       }
-      if (O.show_revenue) {
-        const meta = [];
+      if (showRevKpi) {
+        const meta = [`Kỳ ${pLbl}`];
         if (O.show_cost_value) meta.push(`Giá vốn: ${fmtM(t.cogs_incl)}`);
         if (O.show_io_qty) meta.push(`SL xuất: ${fmtN(t.out_qty)}`);
-        cards.push({ label: "Doanh Thu Đầu Ra", val: fmtM(t.out_revenue), cls: "text-blue", meta: meta.join(" • ") });
+        cards.push({ label: `Doanh Thu Đầu Ra (${pLbl})`, val: fmtM(t.out_revenue), cls: "text-blue", meta: meta.join(" • ") });
       }
       if (O.show_cost_value) {
         const meta = [`Tổng SL: ${fmtN(t.closing_qty)}`];
         if (O.show_alerts) meta.push(`Ít/hết: ${rep.low_stock_count || 0}`, `Nhiều: ${rep.overstock_count || 0}`);
         cards.push({ label: "Giá Trị Tồn Cuối Kỳ (Sau VAT)", val: fmtM(t.closing_val_incl), cls: "text-green", meta: meta.join(" • ") });
+      } else {
+        cards.push({ label: "Tổng Số Lượng Tồn Cuối", val: fmtN(t.closing_qty), cls: "text-green", meta: `${(rep.products || []).length} mặt hàng đang theo dõi` });
       }
       if (O.show_profit) {
         const meta = [];
-        if (O.show_revenue) {
+        if (showRevKpi) {
           const mg = t.out_revenue > 0 ? ((t.gross_profit_incl / t.out_revenue) * 100).toFixed(1) : "0.0";
           meta.push(`Biên lãi: ${mg}%`);
         }
         if (O.show_excl_vat) meta.push(`Trước VAT: ${fmtM(t.gross_profit_excl)}`);
         cards.push({ label: "Lãi Gộp Ước Tính (Sau VAT)", val: fmtM(t.gross_profit_incl), cls: "text-purple", meta: meta.join(" • ") });
       }
-      if (!cards.length) {
-        cards.push({ label: "Tổng Số Lượng Tồn Cuối", val: fmtN(t.closing_qty), cls: "text-green", meta: `${(rep.products || []).length} mặt hàng đang theo dõi` });
-        if (O.show_io_qty) {
-          cards.push({ label: "Tổng SL Nhập Trong Kỳ", val: fmtN(t.in_qty), cls: "text-blue", meta: `Tồn đầu kỳ: ${fmtN(t.opening_qty)}` });
-          cards.push({ label: "Tổng SL Xuất Trong Kỳ", val: fmtN(t.out_qty), cls: "", meta: "Số lượng xuất bán" });
-        }
-        if (O.show_alerts) {
-          cards.push({ label: "Cảnh Báo Tồn Kho", val: `${rep.low_stock_count || 0} ít / ${rep.overstock_count || 0} nhiều`, cls: "text-orange", meta: "Mặt hàng vượt ngưỡng cảnh báo" });
-        }
+      if (!O.show_cost_value && !O.show_in_value && !showRevKpi && O.show_io_qty) {
+        cards.push({ label: "Tổng SL Nhập Trong Kỳ", val: fmtN(t.in_qty), cls: "text-blue", meta: `Tồn đầu kỳ: ${fmtN(t.opening_qty)}` });
+        cards.push({ label: "Tổng SL Xuất Trong Kỳ", val: fmtN(t.out_qty), cls: "", meta: "Số lượng xuất bán" });
+      }
+      if (!O.show_cost_value && O.show_alerts && cards.length < 4) {
+        cards.push({ label: "Cảnh Báo Tồn Kho", val: `${rep.low_stock_count || 0} ít / ${rep.overstock_count || 0} nhiều`, cls: "text-orange", meta: "Mặt hàng vượt ngưỡng cảnh báo" });
       }
       box.innerHTML = cards.map((c) => `
         <div class="kpi-card">
@@ -449,12 +476,122 @@
         </div>
       `).join("");
     }
+    function renderPeriodRevenueSections(rep) {
+      const mSec = document.getElementById("monthly-compare-section");
+      const qSec = document.getElementById("quarterly-summary-section");
+      const showIn = !!O.show_in_value;
+      const showOut = !!(O.show_monthly_revenue || O.show_revenue);
+      const months = [...(rep.months || [])].sort((a, b) => String(a.month || "").localeCompare(String(b.month || "")));
+      const showMonthlyCards = (O.show_monthly_revenue || (O.show_suppliers_tab && (showIn || showOut))) && (showIn || showOut) && months.length > 0;
+      const pLbl = st.period === "ALL" ? "Tất cả các kỳ" : st.period;
+
+      if (showMonthlyCards) {
+        mSec.classList.remove("hidden");
+        const sumOut = months.reduce((a, m) => a + Number(m.out_revenue || 0), 0);
+        const sumIn = months.reduce((a, m) => a + Number(m.total_amount || 0), 0);
+        const maxVal = Math.max(1, ...months.flatMap((m) => [showIn ? Number(m.total_amount || 0) : 0, showOut ? Number(m.out_revenue || 0) : 0]));
+        const title = showIn && showOut
+          ? `📅 Tổng Nhập Đầu Vào &amp; Doanh Thu Đầu Ra từng tháng (${esc(pLbl)})`
+          : showOut
+          ? `📈 Doanh Thu Đầu Ra từng tháng trong quý (${esc(pLbl)})`
+          : `📅 Tổng Nhập Đầu Vào từng tháng (${esc(pLbl)})`;
+        const legendHtml = showIn && showOut
+          ? `<span class="monthly-strip-legend"><span><i class="lg-dot lg-in"></i>Nhập (Sau VAT)</span><span><i class="lg-dot lg-out"></i>Doanh thu</span></span>`
+          : "";
+        const qBadge = showOut && (O.show_quarterly_revenue || O.show_revenue)
+          ? `<span class="monthly-q-badge">Tổng ${esc(pLbl)}: ${fmtM(sumOut)}</span>`
+          : (!showOut && showIn ? `<span class="monthly-q-badge">Tổng Nhập: ${fmtM(sumIn)}</span>` : "");
+
+        const cardsHtml = months.map((m) => {
+          const mLabel = m.month && m.month.includes("-")
+            ? `Tháng ${Number(m.month.split("-")[1])}/${m.month.split("-")[0]}`
+            : (m.month || "Chưa rõ");
+          const inVal = Number(m.total_amount || 0);
+          const outVal = Number(m.out_revenue || 0);
+          const inPct = Math.round((inVal / maxVal) * 100);
+          const outPct = Math.round((outVal / maxVal) * 100);
+          let topRight = "";
+          if (showIn && showOut) {
+            const diff = Number(m.net_cashflow ?? (outVal - inVal));
+            topRight = `<span class="month-card-diff ${diff < 0 ? "text-danger" : "text-green"}">${diff >= 0 ? "+" : ""}${fmtM(diff)}</span>`;
+          } else if (showOut && sumOut > 0) {
+            topRight = `<span class="month-card-share">${((outVal / sumOut) * 100).toFixed(1)}%</span>`;
+          }
+          let body = "";
+          if (showIn) {
+            const cntTxt = m.invoice_count != null ? ` (${m.invoice_count} HĐ)` : "";
+            body += `<div class="month-row"><span class="month-row-lbl">Nhập đầu vào${cntTxt}</span><span class="month-row-val">${fmtM(inVal)}</span></div>`;
+            body += `<div class="month-bar-track"${showOut ? "" : ' style="margin-bottom:0"'}><div class="month-bar-fill month-bar-in" style="width:${inPct}%"></div></div>`;
+          }
+          if (showOut) {
+            const qtyTxt = O.show_io_qty && m.out_qty != null ? ` (SL: ${fmtN(m.out_qty)})` : "";
+            body += `<div class="month-row"><span class="month-row-lbl">Doanh thu đầu ra${qtyTxt}</span><span class="month-row-val text-blue">${fmtM(outVal)}</span></div>`;
+            body += `<div class="month-bar-track" style="margin-bottom:0"><div class="month-bar-fill month-bar-out" style="width:${outPct}%"></div></div>`;
+          }
+          return `<div class="month-card"><div class="month-card-top"><span class="month-card-title">${esc(mLabel)}</span>${topRight}</div>${body}</div>`;
+        }).join("");
+        mSec.innerHTML = `<div class="monthly-strip-head"><span class="monthly-strip-title">${title}</span><div class="monthly-strip-right">${legendHtml}${qBadge}</div></div><div class="monthly-grid">${cardsHtml}</div>`;
+      } else {
+        mSec.classList.add("hidden");
+        mSec.innerHTML = "";
+      }
+
+      const qList = SNAPSHOT.quarterly_summary || [];
+      const showQuarterlyBox = O.show_quarterly_revenue && qList.length > 0 && (qList.length > 1 || (!O.show_kpi && !showMonthlyCards));
+      if (showQuarterlyBox) {
+        qSec.classList.remove("hidden");
+        const qSumRev = qList.reduce((a, q) => a + Number(q.out_revenue || 0), 0);
+        const qSumIn = qList.reduce((a, q) => a + Number(q.total_in_incl || 0), 0);
+        const qSumQty = qList.reduce((a, q) => a + Number(q.out_qty || 0), 0);
+        const qSumCnt = qList.reduce((a, q) => a + Number(q.invoice_count || 0), 0);
+        const qSumDiff = qSumRev - qSumIn;
+        const headCols = [`<th>Quý / Kỳ</th>`];
+        if (O.show_in_value) headCols.push(`<th class="num">Số HĐ</th>`, `<th class="num">Tổng Nhập (Sau VAT)</th>`);
+        if (O.show_io_qty) headCols.push(`<th class="num">SL xuất</th>`);
+        headCols.push(`<th class="num">Doanh thu đầu ra</th>`);
+        if (O.show_in_value) headCols.push(`<th class="num">Chênh lệch (DT − Nhập)</th>`);
+        const rowsHtml = qList.map((q) => {
+          const act = q.period === st.period ? " q-row-active" : "";
+          const cells = [`<td><b>${esc(q.period)}</b></td>`];
+          if (O.show_in_value) cells.push(`<td class="num">${q.invoice_count || 0}</td>`, `<td class="num">${fmtM(q.total_in_incl)}</td>`);
+          if (O.show_io_qty) cells.push(`<td class="num">${fmtN(q.out_qty)}</td>`);
+          cells.push(`<td class="num text-blue"><b>${fmtM(q.out_revenue)}</b></td>`);
+          if (O.show_in_value) {
+            const d = Number(q.net_cashflow || 0);
+            cells.push(`<td class="num ${d < 0 ? "text-danger" : "text-green"}"><b>${d >= 0 ? "+" : ""}${fmtM(d)}</b></td>`);
+          }
+          return `<tr class="q-row-click${act}" data-qperiod="${esc(q.period)}">${cells.join("")}</tr>`;
+        }).join("");
+        const footCells = [`<td>TỔNG CỘNG (${qList.length} quý)</td>`];
+        if (O.show_in_value) footCells.push(`<td class="num">${qSumCnt}</td>`, `<td class="num">${fmtM(qSumIn)}</td>`);
+        if (O.show_io_qty) footCells.push(`<td class="num">${fmtN(qSumQty)}</td>`);
+        footCells.push(`<td class="num text-blue">${fmtM(qSumRev)}</td>`);
+        if (O.show_in_value) footCells.push(`<td class="num ${qSumDiff < 0 ? "text-danger" : "text-green"}">${qSumDiff >= 0 ? "+" : ""}${fmtM(qSumDiff)}</td>`);
+        qSec.innerHTML = `<div class="monthly-strip-head"><span class="monthly-strip-title">📊 Tổng hợp Doanh Thu theo từng Quý</span><span class="monthly-q-badge">Tổng cộng: ${fmtM(qSumRev)}</span></div>
+          <div class="table-wrap" style="border:none;border-radius:0"><table class="data-table"><thead><tr>${headCols.join("")}</tr></thead><tbody>${rowsHtml}</tbody>${qList.length > 1 ? `<tfoot><tr>${footCells.join("")}</tr></tfoot>` : ""}</table></div>`;
+        qSec.querySelectorAll("tr[data-qperiod]").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            const per = tr.dataset.qperiod;
+            if (per && SNAPSHOT.reports[per]) {
+              st.period = per;
+              const pSel = document.getElementById("period-select");
+              if (pSel) pSel.value = per;
+              renderAll();
+            }
+          });
+        });
+      } else {
+        qSec.classList.add("hidden");
+        qSec.innerHTML = "";
+      }
+    }
     function renderAll() {
       syncSortUI();
       const rep = SNAPSHOT.reports[st.period];
       if (!rep) return;
       const t = rep.totals || {};
       renderKpis(rep);
+      renderPeriodRevenueSections(rep);
 
       if (O.show_alerts) {
         document.getElementById("cnt-low").textContent = rep.low_stock_count || 0;
